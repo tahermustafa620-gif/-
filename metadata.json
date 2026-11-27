@@ -1,0 +1,6 @@
+{
+  "name": "صيد النجوم",
+  "description": "لعبة أركيد فضائية لالتقاط النجوم ومواجهة الزعماء عبر 100 مرحلة وتحديات يومية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

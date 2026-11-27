@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserSave(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'unlocked', 'coins', 'xp', 'level', 'endlessBest',
+          'skin', 'theme', 'trail', 'stars', 'rewarded', 'skins', 'themes', 'trails',
+          'upgrades', 'boosters', 'stats', 'ach', 'daily', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'unlocked', 'coins', 'xp', 'level', 'endlessBest',
+          'skin', 'theme', 'trail', 'stars', 'rewarded', 'skins', 'themes', 'trails',
+          'upgrades', 'boosters', 'stats', 'ach', 'daily', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() <= 128 && data.uid == request.auth.uid && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.unlocked is int && data.unlocked >= 0 && data.unlocked <= 99
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
+        && data.level is int && data.level >= 1 && data.level <= 10000
+        && data.endlessBest is int && data.endlessBest >= 0 && data.endlessBest <= 1000000
+        && data.skin is string && data.skin.size() >= 1 && data.skin.size() <= 32
+        && data.theme is string && data.theme.size() >= 1 && data.theme.size() <= 32
+        && data.trail is string && data.trail.size() >= 1 && data.trail.size() <= 32
+        && data.stars is list && data.stars.size() <= 100
+        && data.rewarded is list && data.rewarded.size() <= 100
+        && data.skins is list && data.skins.size() >= 1 && data.skins.size() <= 20 && data.skins[0] is string
+        && data.themes is list && data.themes.size() >= 1 && data.themes.size() <= 20 && data.themes[0] is string
+        && data.trails is list && data.trails.size() >= 1 && data.trails.size() <= 20 && data.trails[0] is string
+        && data.upgrades is map && data.upgrades.keys().hasOnly(['magnetLvl', 'durationLvl', 'startShield', 'goldLuck'])
+        && data.boosters is map && data.boosters.keys().hasOnly(['startX2', 'startHeart', 'startMagnet'])
+        && data.stats is map && data.stats.keys().hasOnly([
+          'tot', 'wins', 'bosses', 'best', 'nukes', 'rain', 'maxCombo', 'spent', 'lost', 'perfect', 'dailies', 'dashes'
+        ])
+        && data.ach is map && data.ach.size() <= 30
+        && data.daily is map && data.daily.keys().hasOnly(['day', 'done', 'streak', 'lastClaimDay'])
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardRecord(data, entryId) {
+      return data.keys().hasAll(['uid', 'playerName', 'score', 'level', 'mode', 'dateLabel', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'playerName', 'score', 'level', 'mode', 'dateLabel', 'createdAt'])
+        && data.uid is string && data.uid.size() <= 128 && data.uid == request.auth.uid
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 40
+        && data.score is int && data.score > 0 && data.score <= 1000000
+        && data.level is int && data.level >= 1 && data.level <= 100
+        && data.mode in ['campaign', 'daily', 'endless']
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 32
+        && data.createdAt == request.time
+        && entryId == (request.auth.uid + '_' + data.mode);
+    }
+
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserSave(incoming(), userId);
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserSave(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'unlocked', 'coins', 'xp', 'level', 'endlessBest',
+          'skin', 'theme', 'trail', 'stars', 'rewarded', 'skins', 'themes', 'trails',
+          'upgrades', 'boosters', 'stats', 'ach', 'daily', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isValidId(entryId) && existing().score > 0;
+      allow list: if existing().score > 0 && existing().score <= 1000000;
+      allow create: if isVerified() && isValidId(entryId)
+        && isValidLeaderboardRecord(incoming(), entryId);
+      allow update: if isVerified() && isValidId(entryId)
+        && isValidLeaderboardRecord(incoming(), entryId)
+        && incoming().uid == existing().uid
+        && incoming().mode == existing().mode
+        && incoming().score >= existing().score
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName', 'score', 'level', 'dateLabel', 'createdAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

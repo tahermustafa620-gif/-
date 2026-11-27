@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private player cloud save containing progression, inventory, upgrades, achievements, and daily streak.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in profile",
+          "maxLength": 64
+        },
+        "unlocked": {
+          "type": "integer",
+          "description": "Highest unlocked level index (0-99)"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current star coins balance"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Cumulative experience points"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Player rank level"
+        },
+        "endlessBest": {
+          "type": "integer",
+          "description": "Best endless mode score"
+        },
+        "skin": {
+          "type": "string",
+          "description": "Equipped basket skin ID",
+          "maxLength": 32
+        },
+        "theme": {
+          "type": "string",
+          "description": "Equipped space theme ID",
+          "maxLength": 32
+        },
+        "trail": {
+          "type": "string",
+          "description": "Equipped basket trail ID",
+          "maxLength": 32
+        },
+        "stars": {
+          "type": "array",
+          "description": "Earned stars per level (up to 100)"
+        },
+        "rewarded": {
+          "type": "array",
+          "description": "First-clear rewarded level indices"
+        },
+        "skins": {
+          "type": "array",
+          "description": "Owned basket skin IDs"
+        },
+        "themes": {
+          "type": "array",
+          "description": "Owned space theme IDs"
+        },
+        "trails": {
+          "type": "array",
+          "description": "Owned basket trail IDs"
+        },
+        "upgrades": {
+          "type": "object",
+          "description": "Permanent upgrade levels"
+        },
+        "boosters": {
+          "type": "object",
+          "description": "Consumable pre-run booster counts"
+        },
+        "stats": {
+          "type": "object",
+          "description": "Lifetime gameplay statistics"
+        },
+        "ach": {
+          "type": "object",
+          "description": "Unlocked achievement flags"
+        },
+        "daily": {
+          "type": "object",
+          "description": "Daily challenge and login streak state"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last cloud sync"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "unlocked",
+        "coins",
+        "xp",
+        "level",
+        "endlessBest",
+        "skin",
+        "theme",
+        "trail",
+        "stars",
+        "rewarded",
+        "skins",
+        "themes",
+        "trails",
+        "upgrades",
+        "boosters",
+        "stats",
+        "ach",
+        "daily",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardRecord": {
+      "title": "LeaderboardRecord",
+      "description": "Public global high-score entry per player and game mode.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Author Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public player display name",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "score": {
+          "type": "integer",
+          "description": "Achieved score"
+        },
+        "level": {
+          "type": "integer",
+          "description": "1-based level reached"
+        },
+        "mode": {
+          "type": "string",
+          "description": "Game mode",
+          "enum": ["campaign", "daily", "endless"]
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Formatted date label",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was saved"
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "score",
+        "level",
+        "mode",
+        "dateLabel",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSave"
+      },
+      "description": "Private player cloud save keyed by Firebase Auth UID."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardRecord"
+      },
+      "description": "Public global leaderboard records keyed by {uid}_{mode}."
+    }
+  }
+}

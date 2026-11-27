@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#1e2a5a" />
+      <stop offset="60%" stop-color="#0b1026" />
+      <stop offset="100%" stop-color="#070917" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4b8" />
+      <stop offset="50%" stop-color="#ffd34d" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="ship" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7fd4ff" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <circle cx="110" cy="116" r="5" fill="#7fd4ff" opacity="0.7" />
+  <circle cx="395" cy="108" r="6" fill="#ffd34d" opacity="0.8" />
+  <circle cx="418" cy="272" r="4" fill="#ffffff" opacity="0.6" />
+  <circle cx="96" cy="285" r="4" fill="#c084fc" opacity="0.75" />
+  <polygon
+    points="256,82 292,162 378,172 313,230 331,316 256,272 181,316 199,230 134,172 220,162"
+    fill="url(#gold)"
+    stroke="#fff7d6"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M148 338 C166 408, 346 408, 364 338 L334 338 C320 374, 192 374, 178 338 Z"
+    fill="url(#ship)"
+    stroke="#e0f2fe"
+    stroke-width="7"
+    stroke-linejoin="round"
+  />
+  <circle cx="256" cy="396" r="10" fill="#ffd34d" />
+</svg>
